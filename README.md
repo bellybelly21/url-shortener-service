@@ -1,6 +1,21 @@
 # URL Shortener Service (`url-shortener-service`)
 
-Servicio acortador de URLs de alto rendimiento construido con **Java 21** y **Spring Boot 4.2.0**, diseñado con arquitectura *cloud-ready* sin dependencia de contenedores locales. Integra caché distribuida en **Redis Cloud**, persistencia con **Spring Data JPA (H2)**, analítica asíncrona de clics, observabilidad completa con **OpenTelemetry + Grafana Cloud** y análisis estático continuo con **SonarQube**.
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot 4.2.0](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Redis Cloud](https://img.shields.io/badge/Redis-Cloud-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![Azure App Service](https://img.shields.io/badge/Azure-App_Service-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-OTLP-425CC7?style=for-the-badge&logo=opentelemetry&logoColor=white)
+![Grafana Cloud](https://img.shields.io/badge/Grafana-Cloud-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![SonarQube](https://img.shields.io/badge/SonarQube-0_Issues-4E9BCD?style=for-the-badge&logo=sonarqube&logoColor=white)
+
+Servicio acortador de URLs de alto rendimiento construido con **Java 21** y **Spring Boot 4.2.0**, desplegado en **Microsoft Azure App Service** mediante **GitHub Actions**. Integra una interfaz web minimalista con generador de códigos QR, caché distribuida en **Redis Cloud**, persistencia con **Spring Data JPA (H2)**, analítica asíncrona de clics, observabilidad con **OpenTelemetry + Grafana Cloud** y análisis estático continuo en **SonarQube**.
+
+**Demo en vivo:** [url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net](https://url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net/)
+
+> **Nota honesta sobre el dominio:** Toda la arquitectura, la caché en Redis y la codificación Base62 (`/1`, `/aB`) funcionan al 100% en producción, pero al usar el subdominio gratuito autogenerado por Azure (`url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net`), en la práctica ahora mismo **alarga** las URLs en lugar de acortarlas. Si en el futuro se conecta un dominio corto propio, cumplirá literalmente su misión de entregar enlaces diminutos.
+
+![Interfaz Web y Generador de Código QR](docs/web-ui-preview.png)
 
 ---
 
@@ -8,10 +23,10 @@ Servicio acortador de URLs de alto rendimiento construido con **Java 21** y **Sp
 
 ```text
                         ┌──────────────────────┐
-                        │    Cliente HTTP      │
+                        │  Cliente HTTP / Web  │ (UI Minimalista + Generador QR)
                         └──────────┬───────────┘
                                    │
-                    POST /api/v1/shorten | GET /{shortCode}
+                GET / | POST /api/v1/shorten | GET /{shortCode}
                                    │
                         ┌──────────▼───────────┐
                         │ UrlShortenerController│ (Validación Base62 + @RestControllerAdvice)
@@ -40,22 +55,32 @@ Servicio acortador de URLs de alto rendimiento construido con **Java 21** y **Sp
                         └─────────────────────────────────────────────┘
 ```
 
-### Características
+### Características principales
+- **Interfaz Web y Código QR:** Frontend estático servido desde Spring Boot (`src/main/resources/static/index.html`) con copiado rápido al portapapeles y generación/descarga opcional de códigos QR en formato PNG.
 - **Codificación Base62:** Transforma los IDs autoincrementales en códigos cortos alfanuméricos (`[a-zA-Z0-9]+`).
 - **Estrategia de Caché Híbrida:** *Write-Through* al crear enlaces (precarga inmediata en Redis con TTL de 24 horas) y *Cache-Aside* al resolver redirecciones.
 - **Protección de Rutas y Manejo de Errores:** Restricción por expresión regular lineal en el controlador para evitar que peticiones automáticas del navegador (como `/favicon.ico`) consulten Redis o H2, junto con respuestas `404 Not Found` controladas mediante `GlobalExceptionHandler`.
 - **Observabilidad End-to-End:** Instrumentación automática y personalizada (`@Observed`) con propagación de `Trace ID` hacia tareas asíncronas.
-- **Calidad Verificada:** Cobertura de pruebas superior al **84%** con JUnit 5, Mockito y JaCoCo, validada con `0 Issues` y `0 Security Hotspots` en SonarQube.
+- **CI/CD y Calidad Verificada:** Despliegue continuo en Azure App Service mediante GitHub Actions, con cobertura de pruebas superior al **84%** (JUnit 5, Mockito, JaCoCo) y `0 Issues` / `0 Security Hotspots` en SonarQube.
 
 ---
 
-## Stack
+## Stack tecnológico
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Spring Data JPA](https://img.shields.io/badge/Spring_Data-JPA_%2B_H2-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-Métricas-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit_5-Testing-25A162?style=for-the-badge&logo=junit5&logoColor=white)
 
 | Categoría | Tecnología | Uso en el Proyecto |
 | :--- | :--- | :--- |
-| **Lenguaje y Framework** | Java 21, Spring Boot 4.2.0 | API REST, inyección de dependencias y ejecución asíncrona |
+| **Lenguaje y Framework** | Java 21, Spring Boot 4.2.0 | API REST, servicio de archivos estáticos y ejecución asíncrona |
+| **Frontend** | HTML5, CSS3, Vanilla JS, QRious | Interfaz minimalista y generación de códigos QR en cliente |
 | **Caché Distribuida** | Redis Cloud (`StringRedisTemplate`) | Almacenamiento clave-valor (`url:{shortCode}`) de baja latencia |
 | **Persistencia** | Spring Data JPA + H2 | Almacenamiento relacional de URLs y registro de clics |
+| **Cloud y CI/CD** | Azure App Service + GitHub Actions | Compilación automatizada y alojamiento productivo en Linux (Java 21) |
 | **Observabilidad** | Micrometer + OpenTelemetry (OTLP) | Exportación de métricas y trazas distribuidas |
 | **Visualización** | Grafana Cloud (Tempo & Prometheus) | Inspección de trazas en cascada y dashboards en tiempo real |
 | **Testing y Calidad** | JUnit 5, Mockito, JaCoCo, SonarQube | Pruebas unitarias/integración y análisis estático de código |
@@ -74,7 +99,7 @@ Servicio acortador de URLs de alto rendimiento construido con **Java 21** y **Sp
 
 ## Configuración de entorno y secretos
 
-Las credenciales externas no se almacenan en el repositorio. Copia el archivo plantilla `src/main/resources/application-local.yml.example` como `src/main/resources/application-local.yml` (ignorado en `.gitignore`) y completa tus credenciales:
+Las credenciales externas no se almacenan en el repositorio. Para ejecución local, copia la plantilla `src/main/resources/application-local.yml.example` como `src/main/resources/application-local.yml` (ignorado en `.gitignore`) y completa tus credenciales:
 
 ```yaml
 spring:
@@ -101,11 +126,14 @@ management:
       probability: 1.0
 ```
 
+En producción (**Azure App Service**), estos mismos parámetros se inyectan como variables de entorno (`SPRING_DATA_REDIS_HOST`, `MANAGEMENT_OTLP_METRICS_EXPORT_URL`, etc.) junto con `WEBSITES_PORT=8080`.
+
 Entradas protegidas en `.gitignore`:
 
 ```gitignore
 src/main/resources/application-local.yml
 data/
+.sonar/
 ```
 
 ---
@@ -128,7 +156,7 @@ data/
      ./mvnw spring-boot:run
      ```
 
-El servidor quedará disponible en `http://localhost:8080`.
+El servidor quedará disponible en `http://localhost:8080` (tanto la interfaz web como la API REST).
 
 ---
 
@@ -147,7 +175,7 @@ Crea un nuevo enlace corto, lo persiste en H2 y lo precarga en Redis Cloud.
   ```
 - **Ejemplo con `curl`:**
   ```bash
-  curl -i -X POST http://localhost:8080/api/v1/shorten \
+  curl -i -X POST [https://url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net/api/v1/shorten](https://url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net/api/v1/shorten) \
     -H "Content-Type: application/json" \
     -d '{"url":"[https://spring.io](https://spring.io)"}'
   ```
@@ -164,7 +192,7 @@ Resuelve el código corto desde Redis (o H2 en caso de *Cache Miss*), registra e
 - **Endpoint:** `GET /{shortCode}` (acepta únicamente caracteres Base62 `[a-zA-Z0-9]+`)
 - **Ejemplo con `curl`:**
   ```bash
-  curl -i http://localhost:8080/1
+  curl -i [https://url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net/1](https://url-shortener-cdeqcdhpahb2egdj.chilecentral-01.azurewebsites.net/1)
   ```
 - **Respuestas:**
   - `302 Found`: Incluye la cabecera `Location: https://spring.io`.
@@ -172,7 +200,7 @@ Resuelve el código corto desde Redis (o H2 en caso de *Cache Miss*), registra e
 
 ---
 
-## Observabilidad en Grafana
+## Observabilidad en Grafana Cloud
 
 La aplicación publica telemetría bajo el nombre de servicio **`url-shortener-service`** cada 60 segundos.
 
@@ -209,7 +237,7 @@ En **Explore → Tempo**, filtra por `Service Name = url-shortener-service`. Al 
 
 ## Pruebas y calidad de código (SonarQube)
 
-> **Nota:** Detén el servidor (`Ctrl + C`) antes de ejecutar las pruebas para evitar bloqueos sobre el archivo local de base de datos H2.
+> **Nota:** Detén el servidor local (`Ctrl + C`) antes de ejecutar las pruebas para evitar bloqueos sobre el archivo local de base de datos H2.
 
 ![Reporte de Calidad en SonarQube](docs/sonarqube-overview.png)
 
