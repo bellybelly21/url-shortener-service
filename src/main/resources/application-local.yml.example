@@ -1,0 +1,22 @@
+spring:
+  data:
+    redis:
+      host: TU_HOST_DE_REDIS_CLOUD
+      port: 12345
+      password: TU_PASSWORD_DE_REDIS_CLOUD
+
+management:
+  otlp:
+    metrics:
+      export:
+        url: https://otlp-gateway-prod-xx.grafana.net/otlp/v1/metrics
+        step: 60s
+        headers:
+          Authorization: "Basic TU_TOKEN_BASE64_DE_GRAFANA"
+    tracing:
+      endpoint: https://otlp-gateway-prod-xx.grafana.net/otlp/v1/traces
+      headers:
+        Authorization: "Basic TU_TOKEN_BASE64_DE_GRAFANA"
+  tracing:
+    sampling:
+      probability: 1.0

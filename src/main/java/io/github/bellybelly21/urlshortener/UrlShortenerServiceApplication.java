@@ -1,4 +1,4 @@
-package com.example.url_shortener_service;
+package io.github.bellybelly21.urlshortener;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
