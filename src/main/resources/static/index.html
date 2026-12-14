@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acortador de URLs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #ec4899;
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #fce7f3 50%, #e0f2fe 100%);
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #1e1b4b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 480px;
+            padding: 36px 32px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.2s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #e0e7ff, #fce7f3);
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            letter-spacing: 0.4px;
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #4f46e5, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        }
+
+        .options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 2px;
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-label input {
+            accent-color: var(--primary);
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+        }
+
+        button.primary-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            color: white;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.5);
+        }
+
+        button.primary-btn:hover {
+            opacity: 0.95;
+        }
+
+        button.primary-btn:active {
+            transform: scale(0.99);
+        }
+
+        button.primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #fef2f2;
+            color: var(--error);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            border: 1px solid #fecaca;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 24px;
+            padding-top: 22px;
+            border-top: 1px dashed var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .url-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        .url-pill a {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .url-pill a:hover {
+            text-decoration: underline;
+        }
+
+        .copy-btn {
+            background: #eef2ff;
+            color: var(--primary);
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #e0e7ff;
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            color: white;
+        }
+
+        .qr-container {
+            display: none;
+            margin-top: 18px;
+            text-align: center;
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .qr-container canvas {
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .download-qr {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #fdf2f8;
+            transition: background 0.2s;
+        }
+
+        .download-qr:hover {
+            background: #fce7f3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <span class="badge">Fácil y rápido</span>
+        <h1>Acortador de enlaces</h1>
+        <p class="subtitle">Pega tu enlace largo y obtén una versión limpia al instante.</p>
+    </div>
+
+    <form id="shorten-form" class="input-group">
+        <input type="url" id="url-input" placeholder="https://ejemplo.com/mi-articulo-muy-largo" required>
+
+        <div class="options">
+            <label class="toggle-label">
+                <input type="checkbox" id="qr-toggle">
+                Generar código QR (opcional)
+            </label>
+        </div>
+
+        <button type="submit" id="submit-btn" class="primary-btn">Acortar URL</button>
+    </form>
+
+    <div id="error-box" class="error-msg"></div>
+
+    <div id="result-box" class="result-box">
+        <span class="result-label">Tu enlace listo para compartir:</span>
+        <div class="url-pill">
+            <a id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+            <button type="button" id="copy-btn" class="copy-btn">Copiar</button>
+        </div>
+
+        <div id="qr-container" class="qr-container">
+            <canvas id="qr-canvas"></canvas>
+            <br>
+            <a id="download-qr" class="download-qr" download="codigo-qr.png" href="#">Descargar imagen QR</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('shorten-form');
+    const urlInput = document.getElementById('url-input');
+    const qrToggle = document.getElementById('qr-toggle');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorBox = document.getElementById('error-box');
+    const resultBox = document.getElementById('result-box');
+    const shortLink = document.getElementById('short-link');
+    const copyBtn = document.getElementById('copy-btn');
+    const qrContainer = document.getElementById('qr-container');
+    const qrCanvas = document.getElementById('qr-canvas');
+    const downloadQr = document.getElementById('download-qr');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.style.display = 'none';
+        resultBox.style.display = 'none';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Acortando...';
+
+        try {
+            const response = await fetch('/api/v1/shorten', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: urlInput.value.trim() })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'No se pudo acortar la URL. Verifica que comience con http:// o https://');
+            }
+
+            const fullShortUrl = `${window.location.origin}/${data.shortCode}`;
+            shortLink.href = fullShortUrl;
+            shortLink.textContent = fullShortUrl;
+            copyBtn.textContent = 'Copiar';
+            copyBtn.classList.remove('copied');
+
+            if (qrToggle.checked) {
+                new QRious({
+                    element: qrCanvas,
+                    value: fullShortUrl,
+                    size: 180,
+                    level: 'M',
+                    foreground: '#1e1b4b',
+                    background: '#ffffff'
+                });
+                downloadQr.href = qrCanvas.toDataURL('image/png');
+                qrContainer.style.display = 'block';
+            } else {
+                qrContainer.style.display = 'none';
+            }
+
+            resultBox.style.display = 'block';
+        } catch (err) {
+            errorBox.textContent = err.message;
+            errorBox.style.display = 'block';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Acortar URL';
+        }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(shortLink.href);
+            copyBtn.textContent = '¡Copiado!';
+            copyBtn.classList.add('copied');
+            setTimeout(() => {
+                copyBtn.textContent = 'Copiar';
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        } catch {
+            copyBtn.textContent = 'Error';
+        }
+    });
+</script>
+
+</body>
+</html>
